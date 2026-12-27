@@ -77,6 +77,33 @@
     lightbox.querySelector('.work-lightbox-close').addEventListener('click', close);
     lightbox.addEventListener('click', (event) => { if (event.target === lightbox) close(); });
     document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !lightbox.hidden) close(); });
+    const prev = lightbox.querySelector('.lb-prev');
+    const next = lightbox.querySelector('.lb-next');
+    if (prev && next && !document.querySelector('script[src*="albums.js"]')) {
+      let list = [];
+      let cur = 0;
+      const show = () => {
+        const b = list[cur];
+        if (!b) return;
+        image.src = b.dataset.src;
+        image.alt = b.dataset.cap || '';
+        caption.textContent = b.dataset.cap || '';
+      };
+      const step = (d) => { if (!list.length) return; cur = (cur + d + list.length) % list.length; show(); };
+      document.querySelectorAll('.work-open').forEach((button) => {
+        button.addEventListener('click', () => {
+          list = [...document.querySelectorAll('.work-open')];
+          cur = Math.max(0, list.indexOf(button));
+        });
+      });
+      prev.addEventListener('click', (event) => { event.stopPropagation(); step(-1); });
+      next.addEventListener('click', (event) => { event.stopPropagation(); step(1); });
+      document.addEventListener('keydown', (event) => {
+        if (lightbox.hidden) return;
+        if (event.key === 'ArrowLeft') step(-1);
+        if (event.key === 'ArrowRight') step(1);
+      });
+    }
   }
 
   // references table
