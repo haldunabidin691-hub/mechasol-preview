@@ -83,10 +83,34 @@
     const STEP = window.innerWidth <= 680 ? 8 : 16;
     let filter = 'all';
     let limit = STEP;
+    const q = document.querySelector('#proj-q');
+    const countrySel = document.querySelector('#proj-country');
+    const lang = document.documentElement.lang === 'en' ? 'en' : 'tr';
+    const countryOf = (card) => {
+      const meta = card.querySelector('.proj-meta');
+      const text = (meta ? meta.textContent : '').trim();
+      if (!text || !text.includes('·')) return '';
+      return text.split('·').pop().trim();
+    };
+    if (countrySel) {
+      const countries = [...new Set(cards.map(countryOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, lang));
+      countries.forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        opt.textContent = name;
+        countrySel.appendChild(opt);
+      });
+    }
+    const norm = (v) => String(v || '').toLocaleLowerCase(lang).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const apply = () => {
       let shown = 0, matching = 0;
+      const query = norm(q && q.value);
+      const country = countrySel ? countrySel.value : '';
       cards.forEach((c) => {
-        const ok = filter === 'all' || c.dataset.cat === filter;
+        const catOk = filter === 'all' || c.dataset.cat === filter;
+        const countryOk = !country || countryOf(c) === country;
+        const textOk = !query || norm(c.textContent).includes(query);
+        const ok = catOk && countryOk && textOk;
         if (ok) matching += 1;
         const vis = ok && matching <= limit;
         c.hidden = !vis;
@@ -102,6 +126,8 @@
       apply();
     }));
     if (more) more.addEventListener('click', () => { limit += STEP * 2; apply(); });
+    if (q) q.addEventListener('input', () => { limit = STEP; apply(); });
+    if (countrySel) countrySel.addEventListener('change', () => { limit = STEP; apply(); });
     apply();
   }
 })();

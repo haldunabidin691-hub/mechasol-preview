@@ -178,3 +178,11 @@
   paint();
   restart();
 })();
+
+(() => {
+  const header = document.querySelector('.header');
+  if (!header) return;
+  const paint = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+  paint();
+  window.addEventListener('scroll', paint, { passive: true });
+})();
